@@ -41,6 +41,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Use lighter text in the mailbox list, message list and conversation header on macOS.
+- Show initials beside messages when Show Avatars is on and a sender has no contact photo.
 - Mute the event reminders of one calendar from its menu in the calendar list, for a shared calendar you only want to see.
 - Show Declined Events is in Preferences too, and now also shows canceled events, struck through. Events you answered Maybe have a dashed bar.
 - The mailing list notice has a close button that hides it for that sender. Unsubscribe stays in the message's sender menu.

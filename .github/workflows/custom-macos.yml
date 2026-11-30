@@ -1,0 +1,53 @@
+name: Custom macOS build
+
+on:
+  push:
+    branches: [macos-reader-upstream]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          brew install gtk4 libadwaita adwaita-icon-theme gettext librsvg pkgconf
+          rust=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$rust" --profile minimal --component clippy
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+      - name: Check packaging and rendering
+        run: |
+          python3 scripts/test-macos-package.py
+          cargo test --locked -p mailrs-client render::tests
+          cargo clippy --locked -p mailrs --all-targets -- -D warnings
+      - name: Test the native reader and Command+C
+        env:
+          GSK_RENDERER: cairo
+        run: python3 scripts/check-macos-web.py
+      - name: Build and package the app
+        env:
+          APP_DIR: ${{ github.workspace }}/dist
+        run: |
+          mkdir -p dist
+          scripts/install-macos.sh --locked
+          python3 scripts/bundle-macos.py "dist/Penguin Mail.app"
+          scripts/sign-macos.sh "dist/Penguin Mail.app" dist
+          python3 scripts/check-macos-bundle.py dist/*-macos-arm64-*.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: penguin-mail-macos-arm64-${{ github.sha }}
+          path: dist/*-macos-arm64-*.zip
+          if-no-files-found: error

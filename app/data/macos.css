@@ -11,3 +11,38 @@
    stayed at the desktop size beside the enlarged lists. */
 .composer-field { font-size: 1.2em; }
 .composer-body { font-size: 1.25em; }
+
+.thread-row .from,
+.thread-row .subject,
+.thread-row .snippet,
+.thread-row .date,
+.list-header-title label,
+.mailbox-row > label,
+.sidebar-section {
+  font-family: "Helvetica Neue", "PingFang SC", sans-serif;
+}
+
+.thread-row .from { font-size: 14px; font-weight: 500; }
+.thread-row.bold-senders .from,
+.thread-row.unread:not(.normal-unread) .from { font-weight: 600; }
+.thread-row .subject,
+.thread-row.unread:not(.normal-unread) .subject {
+  font-size: 14px;
+  font-weight: 400;
+}
+.thread-row .date,
+.thread-row:not(.normal-unread) .unread.date {
+  color: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.74;
+}
+.thread-row .snippet { font-size: 13px; font-weight: 400; }
+.thread-row .unread-dot { min-width: 7px; min-height: 7px; }
+.thread-row:not(.compact) .unread-dot { margin-top: 15px; }
+.thread-row:not(.compact) .thread-text { padding: 8px 0 9px; }
+.list-header-title .title { font-size: 16px; font-weight: 600; }
+.list-header-title .subtitle { font-weight: 400; }
+.mailbox-row > label { font-size: 14px; font-weight: 400; }
+.mailboxes > row:selected .mailbox-row > label,
+.sidebar-section { font-weight: 600; }

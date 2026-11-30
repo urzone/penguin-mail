@@ -215,15 +215,18 @@ impl ThreadList {
             let vip = starred_people.borrow().contains(&sender);
             let (lines, density, bold, bold_senders, show_avatars, show_protection) =
                 row_appearance.get();
-            let faces = faces
-                .borrow()
-                .clone()
-                .filter(|faces| show_avatars && faces.any());
-            let photo = faces.as_ref().and_then(|faces| faces.texture(&sender));
-            let avatar = match (&faces, &photo) {
-                (None, _) => Avatar::Hidden,
-                (Some(_), Some(photo)) => Avatar::Photo(photo),
-                (Some(_), None) => Avatar::Initials,
+            let photo = if show_avatars {
+                faces
+                    .borrow()
+                    .as_ref()
+                    .and_then(|faces| faces.texture(&sender))
+            } else {
+                None
+            };
+            let avatar = match (show_avatars, photo.as_ref()) {
+                (false, _) => Avatar::Hidden,
+                (true, Some(photo)) => Avatar::Photo(photo),
+                (true, None) => Avatar::Initials,
             };
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
             row.set_list_width(row_width.get());

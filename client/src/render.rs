@@ -1062,12 +1062,18 @@ fn page_css(theme: &Theme) -> String {
         Some(colors) => themed_palette(theme.dark, colors),
         None => page_palette(theme.dark),
     };
+    let (heading_size, narrow_heading_size, heading_line_height, heading_weight) =
+        if cfg!(target_os = "macos") {
+            (19, 18, "1.30", 600)
+        } else {
+            (22, 20, "1.25", 800)
+        };
     format!(
         ":root{{color-scheme:{scheme};--bg:{bg};--fg:{fg};--dim:{dim};--card:{card};--line:{line};--hover:{hover};--surface:{surface};--accent:{accent};--accent-text:{accent_text};--caution:{caution}{font}}}\
 html{{background:var(--bg)}}\
 body{{margin:0 auto;max-width:{PAGE_MAX_WIDTH}px;padding:20px {PAGE_SIDE}px 64px;color:var(--fg);\
 font:15px/1.5 var(--ui-font,\"Adwaita Sans\"),Cantarell,system-ui,sans-serif;-webkit-font-smoothing:antialiased}}\
-.thread h1{{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-0.01em;margin:0}}\
+.thread h1{{font-size:{heading_size}px;line-height:{heading_line_height};font-weight:{heading_weight};letter-spacing:-0.01em;margin:0}}\
 .thread .headline{{display:flex;align-items:flex-start;gap:12px}}\
 .thread .headline h1{{flex:1;min-width:0}}\
 .thread p{{margin:4px 0 4px;color:var(--dim);font-size:12.5px}}\
@@ -1104,7 +1110,7 @@ background:transparent;cursor:pointer;color:var(--dim);display:flex;align-items:
 .avatar{{position:relative;grid-row:span 2;align-self:start;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;\
 justify-content:center;overflow:hidden;color:#fff;font-weight:700;font-size:15px;letter-spacing:0.02em;text-decoration:none}}\
 .who{{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\
-.name{{font-weight:800;color:inherit;text-decoration:none}}\
+.name{{font-weight:{heading_weight};color:inherit;text-decoration:none}}\
 .name:hover{{text-decoration:underline}}\
 .unread .name::before{{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;\
 background:var(--accent);margin-right:7px;vertical-align:1px}}\
@@ -1179,7 +1185,7 @@ color:inherit;text-decoration:none;min-width:0}}\
 .attachment .get:hover{{opacity:1;background:var(--accent)}}\
 .thumb{{width:32px;height:32px;flex:none;border-radius:5px;object-fit:cover;background:var(--card)}}\
 .clip{{width:16px;height:16px;flex:none;background:var(--dim);-webkit-mask:url(\"{CLIP}\") center/contain no-repeat}}\
-@media (max-width:{PAGE_NARROW}px){{body{{padding:18px {PAGE_NARROW_SIDE}px 40px}}.body,.attachments{{margin-left:0}}.thread h1{{font-size:20px}}\
+@media (max-width:{PAGE_NARROW}px){{body{{padding:18px {PAGE_NARROW_SIDE}px 40px}}.body,.attachments{{margin-left:0}}.thread h1{{font-size:{narrow_heading_size}px}}\
 .address{{display:none}}.message{{padding:14px 8px 16px;margin:0 -8px}}.chev{{display:none}}}}",
         caution = if theme.dark { "#f8e45c" } else { "#8f5902" },
         fold = FOLD_MS,
